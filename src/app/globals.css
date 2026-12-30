@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-void: #09090B;
+  --color-surface: #0F1014;
+  --color-elevated: #14151A;
+  --color-hover: #1B1D24;
+  --color-ink-primary: #FAFAFA;
+  --color-ink-secondary: #9A9FA9;
+  --color-ink-muted: #606570;
+  --color-signal-origin: #F5A623;
+  --color-signal-blast: #F2555A;
+  --color-signal-cycle: #D96BFF;
+  --color-signal-upstream: #2BD496;
+  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: #09090B;
+  color: #FAFAFA;
+  font-family: var(--font-sans-ui), ui-sans-serif, system-ui, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+.font-display {
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.section-label {
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: #606570;
+  font-weight: 500;
+}
+
+/* Fine architectural dot field for canvas surfaces */
+.studio-dot-canvas {
+  background-color: #0B0C0F;
+  background-image: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='12' cy='12' r='0.9' fill='rgba(255,255,255,0.09)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+@keyframes subtle-pulse {
+  0%, 100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-subtle-pulse {
+  animation: subtle-pulse 1.5s ease-in-out infinite;
+}
+
+/* Refined scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* React Flow studio overrides */
+.react-flow {
+  background-color: #09090B !important;
+}
+
+.react-flow__node {
+  border-radius: 8px !important;
+}
+
+.react-flow__handle {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  background: #09090B !important;
+}
+
+.react-flow__minimap {
+  background-color: #0F1014 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45) !important;
+}
+
+.react-flow__attribution {
+  background: transparent !important;
+  font-size: 9px !important;
+  opacity: 0.35 !important;
+  padding: 2px 6px !important;
+}
+
+.react-flow__attribution a {
+  color: #606570 !important;
+}
