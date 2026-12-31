@@ -68,6 +68,16 @@ export async function closePool(): Promise<void> {
 export async function ensureSchema(pool: Pool = getPool()): Promise<void> {
   if (!globalThis.__ripplegraphSchemaPromise) {
     globalThis.__ripplegraphSchemaPromise = (async () => {
+      const check = await pool.query<{
+        snapshots_tbl: string | null;
+        pr_tbl: string | null;
+      }>(
+        `SELECT to_regclass('public.repo_snapshots') AS snapshots_tbl,
+                to_regclass('public.pr_analyses') AS pr_tbl`
+      );
+      if (check.rows[0]?.snapshots_tbl && check.rows[0]?.pr_tbl) {
+        return;
+      }
       const schemaPath = path.join(process.cwd(), 'sql', 'schema.sql');
       const ddl = await readFile(schemaPath, 'utf8');
       await pool.query(ddl);
