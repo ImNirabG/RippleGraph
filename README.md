@@ -22,8 +22,8 @@ Paste any public GitHub repository (`owner/repo`) or Pull Request URL (`/pull/12
 ## Tech Stack
 
 - **Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, `@xyflow/react`, `@dagrejs/dagre`
-- **Backend & Storage:** Next.js Route Handlers, PostgreSQL 16 via `pg`, Zod validation
-- **Testing & CI:** Vitest (unit + Postgres integration tests), Docker Compose, GitHub Actions
+- **Backend & Storage:** Next.js Route Handlers (local dev) / Supabase Edge Functions (`supabase/functions/`), PostgreSQL 16 (`pg` locally, Supabase Postgres in production), Zod validation
+- **Hosting & CI:** GitHub Pages (static export via GitHub Actions), Vitest (unit + Postgres integration tests), Docker Compose
 
 ## Local Setup
 
@@ -40,10 +40,12 @@ Open `http://localhost:3000`.
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `DATABASE_URL` | Yes | PostgreSQL 16 connection string (Docker Compose default in `.env.example`, or Neon / Supabase in production). |
+| `DATABASE_URL` | Local / Node server | PostgreSQL 16 connection string (Docker Compose default in `.env.example`, or Supabase/Neon). |
+| `NEXT_PUBLIC_API_BASE_URL` | Static export only | Supabase Edge Functions base URL when hosting the frontend statically on GitHub Pages. |
+| `NEXT_PUBLIC_BASE_PATH` | Optional | Optional base path for subpath GitHub Pages deploys (set automatically by GitHub Actions). |
 | `GITHUB_TOKEN` | No | Optional GitHub token to raise REST API limits from 60 to 5,000 req/hr. |
 | `GEMINI_API_KEY` | No | Optional key for AI cluster summaries. The app runs 100% deterministically without it. |
-| `NEXT_PUBLIC_SITE_URL` | No | Public site URL used for OpenGraph metadata (defaults to `https://ripplegraph.ca`). |
+| `NEXT_PUBLIC_SITE_URL` | No | Public site URL used for OpenGraph metadata. |
 
 ## Verification
 
@@ -52,4 +54,5 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
+npm run build:pages
 ```

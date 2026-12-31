@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import type { ExampleRepo } from '@/app/api/examples/route';
+import type { ExampleRepo } from '@/lib/examples';
 import { InteractivePreviewSchematic } from './InteractivePreviewSchematic';
 
 interface LandingHeroProps {

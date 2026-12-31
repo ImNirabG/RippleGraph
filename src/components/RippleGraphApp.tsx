@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import type { ExampleRepo } from '@/app/api/examples/route';
+import { ANALYZE_ENDPOINT, EXAMPLES_ENDPOINT } from '@/lib/apiConfig';
+import type { ExampleRepo } from '@/lib/examples';
 import type { AnalyzeResponse } from '@/lib/analyzer/types';
 import { GraphCanvas } from './GraphCanvas';
 import { InspectorDrawer } from './InspectorDrawer';
@@ -10,8 +11,8 @@ import { type GraphFilterMode, WorkspaceTopBar } from './WorkspaceTopBar';
 
 interface RippleGraphAppProps {
   initialExamples: ExampleRepo[];
-  initialUrlParam: string;
-  initialFocusParam: string | null;
+  initialUrlParam?: string;
+  initialFocusParam?: string | null;
 }
 
 function canonicalUrlFor(payload: AnalyzeResponse): string {
@@ -30,8 +31,8 @@ async function parseJsonSafe<T>(response: Response): Promise<T | null> {
 
 export function RippleGraphApp({
   initialExamples,
-  initialUrlParam,
-  initialFocusParam,
+  initialUrlParam = '',
+  initialFocusParam = null,
 }: RippleGraphAppProps) {
   const [examples, setExamples] = useState<ExampleRepo[]>(initialExamples);
   const [data, setData] = useState<AnalyzeResponse | null>(null);
@@ -73,7 +74,7 @@ export function RippleGraphApp({
       setError(null);
 
       try {
-        const res = await fetch('/api/analyze', {
+        const res = await fetch(ANALYZE_ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ url: targetUrl, includeTests: withTests }),
@@ -115,7 +116,7 @@ export function RippleGraphApp({
 
   useEffect(() => {
     let active = true;
-    fetch('/api/examples')
+    fetch(EXAMPLES_ENDPOINT)
       .then((res) => (res.ok ? parseJsonSafe<{ examples?: ExampleRepo[] }>(res) : null))
       .then((payload) => {
         if (active && payload?.examples && payload.examples.length > 0) {
@@ -129,14 +130,28 @@ export function RippleGraphApp({
   }, []);
 
   useEffect(() => {
-    if (didAutoRunRef.current || !initialUrlParam) return;
+    if (didAutoRunRef.current) return;
+    const search =
+      typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search)
+        : null;
+    const queryUrl = search?.get('url')?.trim() || initialUrlParam;
+    const queryFocus = search?.get('focus')?.trim() || initialFocusParam;
+
+    if (!queryUrl) return;
     didAutoRunRef.current = true;
 
     let cancelled = false;
-    fetch('/api/analyze', {
+    const loadingTimer = window.setTimeout(() => {
+      if (cancelled) return;
+      setLandingInitialUrl(queryUrl);
+      setLoading(true);
+    }, 0);
+
+    fetch(ANALYZE_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url: initialUrlParam, includeTests: false }),
+      body: JSON.stringify({ url: queryUrl, includeTests: false }),
     })
       .then(async (res) => {
         const body = await parseJsonSafe<AnalyzeResponse & { error?: string }>(res);
@@ -148,9 +163,9 @@ export function RippleGraphApp({
         setData(body);
         setFilterMode('ALL');
         const validFocus =
-          initialFocusParam &&
-          body.snapshot.graph.nodes.some((n) => n.path === initialFocusParam)
-            ? initialFocusParam
+          queryFocus &&
+          body.snapshot.graph.nodes.some((n) => n.path === queryFocus)
+            ? queryFocus
             : null;
         setSelectedFile(validFocus);
         if (validFocus) {
@@ -163,15 +178,17 @@ export function RippleGraphApp({
         setError(
           err instanceof Error
             ? err.message
-            : 'Network error while contacting /api/analyze.'
+            : 'Network error while contacting analyze service.'
         );
       })
       .finally(() => {
+        window.clearTimeout(loadingTimer);
         if (!cancelled) setLoading(false);
       });
 
     return () => {
       cancelled = true;
+      window.clearTimeout(loadingTimer);
     };
   }, [initialFocusParam, initialUrlParam, syncBrowserUrl]);
 
@@ -235,6 +252,7 @@ export function RippleGraphApp({
   if (!data) {
     return (
       <LandingHero
+        key={landingInitialUrl || 'landing'}
         examples={examples}
         initialUrl={landingInitialUrl}
         includeTests={includeTests}

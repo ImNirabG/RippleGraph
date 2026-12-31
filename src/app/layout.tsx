@@ -24,10 +24,12 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || 'https://imnirabg.github.io/RippleGraph'
+).replace(/\/+$/, '');
+
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || 'https://ripplegraph.ca'
-  ),
+  metadataBase: new URL(`${SITE_URL}/`),
   title: 'RippleGraph | Dependency Graph & PR Blast-Radius Analyzer',
   description:
     'Static import graphs, transitive blast radius, and circular dependency detection for any public GitHub repository or Pull Request.',
@@ -35,15 +37,24 @@ export const metadata: Metadata = {
     title: 'RippleGraph | Dependency Graph & PR Blast-Radius Analyzer',
     description:
       'Know what breaks before you merge. Static import graphs, Reverse BFS blast radius, and Tarjan SCC cycles for any public GitHub repo or PR.',
-    url: 'https://ripplegraph.ca',
+    url: `${SITE_URL}/`,
     siteName: 'RippleGraph',
     type: 'website',
+    images: [
+      {
+        url: `${SITE_URL}/og-image.png`,
+        width: 1200,
+        height: 630,
+        alt: 'RippleGraph | Dependency Graph & PR Blast-Radius Analyzer',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'RippleGraph | Dependency Graph & PR Blast-Radius Analyzer',
     description:
       'Know what breaks before you merge. Deterministic dependency graphs for public GitHub repos and PRs.',
+    images: [`${SITE_URL}/og-image.png`],
   },
 };
 
