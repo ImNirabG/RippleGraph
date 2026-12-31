@@ -2,6 +2,12 @@
 
 Interactive dependency graph and blast-radius analyzer for public GitHub repositories and Pull Requests. Zero login required, with static import parsing and zero guessed edges.
 
+**Live demo:** https://imnirabg.github.io/RippleGraph/
+
+[![RippleGraph Demo](docs/demo.gif)](https://imnirabg.github.io/RippleGraph/)
+
+*[Watch full 1080p60 MP4](ripplegraph-demo.mp4)*
+
 ## What It Does
 
 Paste any public GitHub repository (`owner/repo`) or Pull Request URL (`/pull/123`) to:
